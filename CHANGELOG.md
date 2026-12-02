@@ -1,9 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.3] - 2026-12-01
+### Fixed
+- Emit object anchor ids as raw HTML spans in generated Markdown so MkDocs validates anchor links.
+
+## [0.1.2] - 2026-05-04
 ### Fixed
 - Use try-except instead of hasattr for detection of __wrapped__ and __pytest_wrapped__ ([#33](https://github.com/daizutabi/mkapi/issues/33))
-- Emit object anchor ids as raw HTML spans in generated Markdown so MkDocs validates anchor links.
 
 ## [1.0.14] - 2020-12-20
 ### Added
