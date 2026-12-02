@@ -31,10 +31,13 @@ def test_page():
     assert "[Base](../api/mkapi.core.base.md#mkapi.core.base.Base)" in m
     assert "\n###" in m
     assert "\n####" in m
+    assert '<span id="mkapi.core.base.Base"></span>' in m
     assert m.endswith("end")
 
     converter = Markdown()
     h = page.content(converter.convert(m))
+    assert h.count('id="mkapi.core.base.Base"') == 1
+    assert '<span id="mkapi.core.base.Base"></span>' not in h
     assert "<h1>Title</h1>" in h
     assert '<div class="mkapi-node" id="mkapi.core.base">' in h
     assert '<a href="../api/mkapi.core.md#mkapi.core">MKAPI.CORE</a>' in h

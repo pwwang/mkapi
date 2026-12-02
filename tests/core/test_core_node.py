@@ -1,3 +1,5 @@
+import re
+
 from mkapi.core.module import get_module
 from mkapi.core.node import get_kind, get_node, get_node_from_module, is_member
 
@@ -52,23 +54,35 @@ def test_is_member_source_file_index():
 
 
 def test_get_markdown():
+    def strip_anchor(text):
+        return re.sub(r'^<span id="[^"]*"></span>\n*', "", text)
+
     node = get_node("mkapi.core.base.Base")
     markdown = node.get_markdown()
     parts = [x.strip() for x in markdown.split("<!-- mkapi:sep -->")]
     x = "[mkapi.core.base](!mkapi.core.base).[Base](!mkapi.core.base.Base)"
-    assert parts[0] == x
+    assert strip_anchor(parts[0]) == x
     assert parts[1] == "Base class."
     markdown = node.get_markdown(level=2)
     parts = [x.strip() for x in markdown.split("<!-- mkapi:sep -->")]
     x = "[mkapi.core.base](!mkapi.core.base).[Base](!mkapi.core.base.Base)"
-    assert parts[0] == "## " + x
+    assert strip_anchor(parts[0]) == "## " + x
 
     def callback(base):
         return "123"
 
     markdown = node.get_markdown(callback=callback)
     parts = [x.strip() for x in markdown.split("<!-- mkapi:sep -->")]
-    assert all(x == "123" for x in parts)
+    assert all(strip_anchor(x) == "123" for x in parts)
+
+
+def test_get_markdown_anchors():
+    node = get_node("mkapi.core.base.Base")
+    markdown = node.get_markdown(level=2)
+    ids = [n.object.id for n in node.walk()]
+    assert len(ids) > 1
+    for obj_id in ids:
+        assert markdown.count(f'<span id="{obj_id}"></span>') == 1
 
 
 def test_set_html_and_render():
